@@ -84,6 +84,15 @@ class CoverLattice:
         o.spacing = float(np.median(d[:, 1]))     # 후보 간 보통 간격 → 돌연변이 최소 폭 (이보다 작으면 다른 후보로 못 옮김)
         return o
 
+    def subset(self, mask):
+        """일부 칸만 남긴 커버 지도 (예: 교차점 반경 30m 안). 칸별 커버 값은 그대로 재사용 → 추가 계산 없음"""
+        o = self.__class__.__new__(self.__class__)
+        o.S, o.step, o.buffer, o.prep_s, o.n_pts = self.S, self.step, self.buffer, self.prep_s, self.n_pts
+        o.coords, o.packed = self.coords[mask], self.packed[mask]
+        o.tree = cKDTree(o.coords)
+        o.lo, o.hi = o.coords.min(0), o.coords.max(0)
+        return o
+
     def snap(self, X):
         """연속 좌표 (K,2) → 가장 가까운 칸 번호와 그 칸 좌표"""
         _, idx = self.tree.query(X)

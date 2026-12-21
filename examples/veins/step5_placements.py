@@ -192,6 +192,7 @@ def run_pattern(p, a):
 
 V3 = "GA-연속그룹 v3"
 V3J = "GA-그룹 (교차점)"   # 같은 GA를 최적해와 같은 후보(교차점)에서: 공정 비교용
+V3N = "GA-연속그룹 (교차로 30m)"   # 같은 GA, 후보 = 교차점 반경 30m 안의 5m 격자 칸 (교차로 설비만 쓰는 현실적 조건)
 
 
 def ga_junction(B, S, a):
@@ -226,6 +227,28 @@ def cga3(S, F, pdir, a):
                 best = (X, f)
         sec = time.perf_counter() - t
         print(f"  연속 GA v3 K={K}: {best[1]:.2f}%  {sec:.1f}s", flush=True)
+        rows.append((K, best[0], sec))
+    return cl.prep_s, rows
+
+
+def cga3_near(S, F, B, pdir, a):
+    """연속 GA v3와 같은 연산·예산, 후보만 '교차점 반경 near m 안'의 격자 칸으로 제한"""
+    from rsu_lib.lattice_ga import CoverLattice, LatticeGA
+    from scipy.spatial import cKDTree
+    cl = CoverLattice(S, F["net"], step=a.lat_step, buffer=a.lat_buffer,
+                      cache=os.path.join(pdir, f"_lattice_{a.lat_step:g}m_{a.lat_buffer:g}m.npz"), workers=a.workers)
+    d, _ = cKDTree(np.asarray(B.coords, float)).query(cl.coords)
+    sub = cl.subset(d <= a.near_radius)
+    print(f"  교차로 {a.near_radius:g}m 후보: {len(sub.coords)}칸 (전체 {len(cl.coords)}칸 중)", flush=True)
+    rows = []
+    for K in KS:
+        t = time.perf_counter(); best = None
+        for run in range(a.cga3_runs):
+            X, f, _ = LatticeGA(sub, K, pop=a.cga3_pop, gens=a.cga3_gens, seed=run, init_pts=S.pts).run()
+            if best is None or f > best[1]:
+                best = (X, f)
+        sec = time.perf_counter() - t
+        print(f"  연속 GA (교차로 {a.near_radius:g}m) K={K}: {best[1]:.2f}%  {sec:.1f}s", flush=True)
         rows.append((K, best[0], sec))
     return cl.prep_s, rows
 
@@ -272,6 +295,16 @@ def rerun_only(S, F, p, pdir, a, cms, secs):
                             Pred_Cover=round(S.cover_pct([tuple(q) for q in c]), 2), Time_K_s=round(sec, 4)))
         P = pd.concat([P, pd.DataFrame(new)], ignore_index=True)
         T = pd.concat([T, pd.DataFrame([dict(Method=V3J, Prep_s=secs["B"], Train_s=0)])], ignore_index=True)
+    if "v3n" in todo:
+        tp, rowsn = cga3_near(S, F, cms["B"], pdir, a)
+        P, T = P[P.Method != V3N], T[T.Method != V3N]
+        new = []
+        for K, X, sec in rowsn:
+            c = [[round(float(x), 2), round(float(y), 2)] for x, y in X]
+            new.append(dict(Pattern=p, Method=V3N, K=K, Coords=json.dumps(c),
+                            Pred_Cover=round(S.cover_pct([tuple(q) for q in c]), 2), Time_K_s=round(sec, 4)))
+        P = pd.concat([P, pd.DataFrame(new)], ignore_index=True)
+        T = pd.concat([T, pd.DataFrame([dict(Method=V3N, Prep_s=tp, Train_s=0)])], ignore_index=True)
     if "bf" in todo:
         bf_check(cms["B"], p, pdir, a)
     save(S, P, T, p, pdir)
@@ -377,8 +410,9 @@ def main():
     ap.add_argument("--road-step", type=float, default=25.0, help="집합 GA 도로 위 후보점 간격(m). 큰 지도는 50")
     ap.add_argument("--cga-ks", default="", help="연속 GA v2 돌릴 K (기본 생략, 예: 1,2,...,10)")
     ap.add_argument("--with-setga", action="store_true", help="집합 GA도 실행 (기본 제외)")
-    ap.add_argument("--only", default="", help="일부만 다시 돌려 기존 결과에 반영: v3 (연속 GA v3), v3j (같은 GA, 교차점 후보), bf (최적해 전수조사 검증). 예: --only v3j")
+    ap.add_argument("--only", default="", help="일부만 다시 돌려 기존 결과에 반영: v3 (연속 GA v3), v3j (같은 GA, 교차점 후보), v3n (같은 GA, 교차점 반경 30m 안), bf (최적해 전수조사 검증). 예: --only v3j")
     ap.add_argument("--lat-step", type=float, default=5.0, help="v3 커버 지도 간격(m)")
+    ap.add_argument("--near-radius", type=float, default=30.0, help="v3n: 교차점 반경(m) 안의 격자 칸만 후보")
     ap.add_argument("--lat-buffer", type=float, default=30.0, help="v3 커버 지도 범위: 도로 양옆(m)")
     ap.add_argument("--workers", type=int, default=0, help="커버 지도 병렬 계산 프로세스 수 (0 = CPU 전부)")
     ap.add_argument("--cga3-pop", type=int, default=50)
