@@ -1,4 +1,214 @@
 ﻿Pattern,K,Best,Other,n,Diff_mean,p_value,Significant_005
+DA_P1,1,Greedy-전체교차로,DQN,5,0.0,1.0,False
+DA_P1,1,Greedy-전체교차로,GA-그룹 (교차점),5,0.0,1.0,False
+DA_P1,1,Greedy-전체교차로,GA-연속그룹 v3,5,-0.0053,0.039,True
+DA_P1,1,Greedy-전체교차로,Greedy-교차로,5,0.0,1.0,False
+DA_P1,1,Greedy-전체교차로,Grid top-K,5,6.2675,0.0,True
+DA_P1,1,Greedy-전체교차로,PPO,5,0.0,1.0,False
+DA_P1,1,Greedy-전체교차로,최적해(ILP),5,0.0,1.0,False
+DA_P1,2,Greedy-전체교차로,DQN,5,0.0,1.0,False
+DA_P1,2,Greedy-전체교차로,GA-그룹 (교차점),5,0.0,1.0,False
+DA_P1,2,Greedy-전체교차로,GA-연속그룹 v3,5,0.0461,0.0,True
+DA_P1,2,Greedy-전체교차로,Greedy-교차로,5,0.0,1.0,False
+DA_P1,2,Greedy-전체교차로,Grid top-K,5,13.6703,0.0,True
+DA_P1,2,Greedy-전체교차로,PPO,5,0.0,1.0,False
+DA_P1,2,Greedy-전체교차로,최적해(ILP),5,0.0504,0.0,True
+DA_P1,3,Greedy-전체교차로,DQN,5,0.0,1.0,False
+DA_P1,3,Greedy-전체교차로,GA-그룹 (교차점),5,0.0548,0.0,True
+DA_P1,3,Greedy-전체교차로,GA-연속그룹 v3,5,-0.18,0.0,True
+DA_P1,3,Greedy-전체교차로,Greedy-교차로,5,0.0,1.0,False
+DA_P1,3,Greedy-전체교차로,Grid top-K,5,11.9824,0.0,True
+DA_P1,3,Greedy-전체교차로,PPO,5,0.0,1.0,False
+DA_P1,3,Greedy-전체교차로,최적해(ILP),5,0.0,1.0,False
+DA_P1,4,Greedy-전체교차로,DQN,5,0.0,1.0,False
+DA_P1,4,Greedy-전체교차로,GA-그룹 (교차점),5,0.0,1.0,False
+DA_P1,4,Greedy-전체교차로,GA-연속그룹 v3,5,-0.385,0.0768,False
+DA_P1,4,Greedy-전체교차로,Greedy-교차로,5,0.0,1.0,False
+DA_P1,4,Greedy-전체교차로,Grid top-K,5,14.1838,0.0,True
+DA_P1,4,Greedy-전체교차로,PPO,5,0.0,1.0,False
+DA_P1,4,Greedy-전체교차로,최적해(ILP),5,0.0531,0.0001,True
+DA_P1,5,최적해(ILP),DQN,5,-0.0518,0.0002,True
+DA_P1,5,최적해(ILP),GA-그룹 (교차점),5,-0.0518,0.0002,True
+DA_P1,5,최적해(ILP),GA-연속그룹 v3,5,-0.3432,0.0533,False
+DA_P1,5,최적해(ILP),Greedy-교차로,5,-0.0518,0.0002,True
+DA_P1,5,최적해(ILP),Greedy-전체교차로,5,-0.0518,0.0002,True
+DA_P1,5,최적해(ILP),Grid top-K,5,15.6707,0.0,True
+DA_P1,5,최적해(ILP),PPO,5,-0.0518,0.0002,True
+DA_P1,6,PPO,DQN,5,-0.8258,0.0,True
+DA_P1,6,PPO,GA-그룹 (교차점),5,-0.8258,0.0,True
+DA_P1,6,PPO,GA-연속그룹 v3,5,-1.8202,0.0,True
+DA_P1,6,PPO,Greedy-교차로,5,-1.5052,0.0,True
+DA_P1,6,PPO,Greedy-전체교차로,5,-1.5052,0.0,True
+DA_P1,6,PPO,Grid top-K,5,15.9478,0.0,True
+DA_P1,6,PPO,최적해(ILP),5,-0.7708,0.0,True
+DA_P1,7,Greedy-전체교차로,DQN,5,-0.8772,0.0,True
+DA_P1,7,Greedy-전체교차로,GA-그룹 (교차점),5,-0.8772,0.0,True
+DA_P1,7,Greedy-전체교차로,GA-연속그룹 v3,5,-1.5847,0.0,True
+DA_P1,7,Greedy-전체교차로,Greedy-교차로,5,0.0,1.0,False
+DA_P1,7,Greedy-전체교차로,Grid top-K,5,20.9239,0.0,True
+DA_P1,7,Greedy-전체교차로,PPO,5,0.0,1.0,False
+DA_P1,7,Greedy-전체교차로,최적해(ILP),5,-0.8271,0.0,True
+DA_P1,8,DQN,GA-그룹 (교차점),5,2.2853,0.0,True
+DA_P1,8,DQN,GA-연속그룹 v3,5,-0.0322,0.0195,True
+DA_P1,8,DQN,Greedy-교차로,5,2.2853,0.0,True
+DA_P1,8,DQN,Greedy-전체교차로,5,2.2853,0.0,True
+DA_P1,8,DQN,Grid top-K,5,21.4611,0.0,True
+DA_P1,8,DQN,PPO,5,2.2853,0.0,True
+DA_P1,8,DQN,최적해(ILP),5,2.3448,0.0,True
+DA_P1,9,Greedy-전체교차로,DQN,5,0.6934,0.0003,True
+DA_P1,9,Greedy-전체교차로,GA-그룹 (교차점),5,0.0,1.0,False
+DA_P1,9,Greedy-전체교차로,GA-연속그룹 v3,5,2.5224,0.0,True
+DA_P1,9,Greedy-전체교차로,Greedy-교차로,5,0.0,1.0,False
+DA_P1,9,Greedy-전체교차로,Grid top-K,5,23.3846,0.0,True
+DA_P1,9,Greedy-전체교차로,PPO,5,5.4592,0.0,True
+DA_P1,9,Greedy-전체교차로,최적해(ILP),5,0.2339,0.3686,False
+DA_P1,10,최적해(ILP),DQN,5,0.6681,0.0003,True
+DA_P1,10,최적해(ILP),GA-그룹 (교차점),5,0.2192,0.3964,False
+DA_P1,10,최적해(ILP),GA-연속그룹 v3,5,1.8766,0.0,True
+DA_P1,10,최적해(ILP),Greedy-교차로,5,0.2307,0.3759,False
+DA_P1,10,최적해(ILP),Greedy-전체교차로,5,0.2307,0.3759,False
+DA_P1,10,최적해(ILP),Grid top-K,5,24.5927,0.0,True
+DA_P1,10,최적해(ILP),PPO,5,5.4547,0.0,True
+DA_P2,1,Greedy-전체교차로,DQN,5,0.0,1.0,False
+DA_P2,1,Greedy-전체교차로,GA-그룹 (교차점),5,0.0,1.0,False
+DA_P2,1,Greedy-전체교차로,GA-연속그룹 v3,5,-1.0135,0.0,True
+DA_P2,1,Greedy-전체교차로,Greedy-교차로,5,0.0,1.0,False
+DA_P2,1,Greedy-전체교차로,Grid top-K,5,10.0769,0.0,True
+DA_P2,1,Greedy-전체교차로,PPO,5,0.0,1.0,False
+DA_P2,1,Greedy-전체교차로,최적해(ILP),5,0.0,1.0,False
+DA_P2,2,Greedy-전체교차로,DQN,5,0.0,1.0,False
+DA_P2,2,Greedy-전체교차로,GA-그룹 (교차점),5,0.0,1.0,False
+DA_P2,2,Greedy-전체교차로,GA-연속그룹 v3,5,-1.0272,0.0847,False
+DA_P2,2,Greedy-전체교차로,Greedy-교차로,5,0.0,1.0,False
+DA_P2,2,Greedy-전체교차로,Grid top-K,5,21.4506,0.0,True
+DA_P2,2,Greedy-전체교차로,PPO,5,0.0,1.0,False
+DA_P2,2,Greedy-전체교차로,최적해(ILP),5,0.0,1.0,False
+DA_P2,3,Greedy-전체교차로,DQN,5,0.0,1.0,False
+DA_P2,3,Greedy-전체교차로,GA-그룹 (교차점),5,0.0,1.0,False
+DA_P2,3,Greedy-전체교차로,GA-연속그룹 v3,5,-1.3234,0.0022,True
+DA_P2,3,Greedy-전체교차로,Greedy-교차로,5,0.0,1.0,False
+DA_P2,3,Greedy-전체교차로,Grid top-K,5,26.1131,0.0,True
+DA_P2,3,Greedy-전체교차로,PPO,5,-0.3472,0.2085,False
+DA_P2,3,Greedy-전체교차로,최적해(ILP),5,0.0,1.0,False
+DA_P2,4,Greedy-전체교차로,DQN,5,0.0,1.0,False
+DA_P2,4,Greedy-전체교차로,GA-그룹 (교차점),5,0.0,1.0,False
+DA_P2,4,Greedy-전체교차로,GA-연속그룹 v3,5,-1.8509,0.0,True
+DA_P2,4,Greedy-전체교차로,Greedy-교차로,5,0.0,1.0,False
+DA_P2,4,Greedy-전체교차로,Grid top-K,5,36.4911,0.0,True
+DA_P2,4,Greedy-전체교차로,PPO,5,0.0,1.0,False
+DA_P2,4,Greedy-전체교차로,최적해(ILP),5,0.0,1.0,False
+DA_P2,5,최적해(ILP),DQN,5,3.4262,0.0,True
+DA_P2,5,최적해(ILP),GA-그룹 (교차점),5,0.0,1.0,False
+DA_P2,5,최적해(ILP),GA-연속그룹 v3,5,-1.0189,0.0,True
+DA_P2,5,최적해(ILP),Greedy-교차로,5,3.4262,0.0,True
+DA_P2,5,최적해(ILP),Greedy-전체교차로,5,3.4262,0.0,True
+DA_P2,5,최적해(ILP),Grid top-K,5,41.1047,0.0,True
+DA_P2,5,최적해(ILP),PPO,5,3.4262,0.0,True
+DA_P2,6,최적해(ILP),DQN,5,-3.2628,0.0,True
+DA_P2,6,최적해(ILP),GA-그룹 (교차점),5,0.0,1.0,False
+DA_P2,6,최적해(ILP),GA-연속그룹 v3,5,-6.5115,0.0,True
+DA_P2,6,최적해(ILP),Greedy-교차로,5,-3.3595,0.0,True
+DA_P2,6,최적해(ILP),Greedy-전체교차로,5,-3.3595,0.0,True
+DA_P2,6,최적해(ILP),Grid top-K,5,34.4723,0.0,True
+DA_P2,6,최적해(ILP),PPO,5,-1.2677,0.0009,True
+DA_P2,7,최적해(ILP),DQN,5,-2.8437,0.0001,True
+DA_P2,7,최적해(ILP),GA-그룹 (교차점),5,0.0,1.0,False
+DA_P2,7,최적해(ILP),GA-연속그룹 v3,5,-4.3526,0.0,True
+DA_P2,7,최적해(ILP),Greedy-교차로,5,-1.5739,0.0001,True
+DA_P2,7,최적해(ILP),Greedy-전체교차로,5,-1.5739,0.0001,True
+DA_P2,7,최적해(ILP),Grid top-K,5,38.5437,0.0,True
+DA_P2,7,최적해(ILP),PPO,5,-2.8084,0.0002,True
+DA_P2,8,최적해(ILP),DQN,5,2.7524,0.0001,True
+DA_P2,8,최적해(ILP),GA-그룹 (교차점),5,0.0,1.0,False
+DA_P2,8,최적해(ILP),GA-연속그룹 v3,5,0.1811,0.3515,False
+DA_P2,8,최적해(ILP),Greedy-교차로,5,2.8576,0.0,True
+DA_P2,8,최적해(ILP),Greedy-전체교차로,5,2.8576,0.0,True
+DA_P2,8,최적해(ILP),Grid top-K,5,42.7184,0.0,True
+DA_P2,8,최적해(ILP),PPO,5,2.8576,0.0,True
+DA_P2,9,최적해(ILP),DQN,5,3.6288,0.0002,True
+DA_P2,9,최적해(ILP),GA-그룹 (교차점),5,0.0,1.0,False
+DA_P2,9,최적해(ILP),GA-연속그룹 v3,5,5.3216,0.0,True
+DA_P2,9,최적해(ILP),Greedy-교차로,5,2.9764,0.0001,True
+DA_P2,9,최적해(ILP),Greedy-전체교차로,5,3.5708,0.0001,True
+DA_P2,9,최적해(ILP),Grid top-K,5,45.4462,0.0,True
+DA_P2,9,최적해(ILP),PPO,5,5.2241,0.0,True
+DA_P2,10,최적해(ILP),DQN,5,4.2084,0.0001,True
+DA_P2,10,최적해(ILP),GA-그룹 (교차점),5,0.0,1.0,False
+DA_P2,10,최적해(ILP),GA-연속그룹 v3,5,3.5088,0.0001,True
+DA_P2,10,최적해(ILP),Greedy-교차로,5,5.8716,0.0,True
+DA_P2,10,최적해(ILP),Greedy-전체교차로,5,4.2111,0.0001,True
+DA_P2,10,최적해(ILP),Grid top-K,5,46.5368,0.0,True
+DA_P2,10,최적해(ILP),PPO,5,7.0608,0.0,True
+DA_P3,1,Greedy-전체교차로,DQN,5,0.0,1.0,False
+DA_P3,1,Greedy-전체교차로,GA-그룹 (교차점),5,0.0,1.0,False
+DA_P3,1,Greedy-전체교차로,GA-연속그룹 v3,5,-0.8441,0.003,True
+DA_P3,1,Greedy-전체교차로,Greedy-교차로,5,0.0,1.0,False
+DA_P3,1,Greedy-전체교차로,Grid top-K,5,1.8888,0.0,True
+DA_P3,1,Greedy-전체교차로,PPO,5,0.0,1.0,False
+DA_P3,1,Greedy-전체교차로,최적해(ILP),5,0.0,1.0,False
+DA_P3,2,DQN,GA-그룹 (교차점),5,1.3721,0.0002,True
+DA_P3,2,DQN,GA-연속그룹 v3,5,0.6055,0.0226,True
+DA_P3,2,DQN,Greedy-교차로,5,-0.0666,0.5584,False
+DA_P3,2,DQN,Greedy-전체교차로,5,-0.0666,0.5584,False
+DA_P3,2,DQN,Grid top-K,5,9.4494,0.0,True
+DA_P3,2,DQN,PPO,5,-0.0666,0.5584,False
+DA_P3,2,DQN,최적해(ILP),5,1.3721,0.0002,True
+DA_P3,3,Greedy-전체교차로,DQN,5,0.0,1.0,False
+DA_P3,3,Greedy-전체교차로,GA-그룹 (교차점),5,0.0,1.0,False
+DA_P3,3,Greedy-전체교차로,GA-연속그룹 v3,5,-0.7318,0.0041,True
+DA_P3,3,Greedy-전체교차로,Greedy-교차로,5,0.0,1.0,False
+DA_P3,3,Greedy-전체교차로,Grid top-K,5,16.3862,0.0,True
+DA_P3,3,Greedy-전체교차로,PPO,5,0.0,1.0,False
+DA_P3,3,Greedy-전체교차로,최적해(ILP),5,0.0,1.0,False
+DA_P3,4,Greedy-전체교차로,DQN,5,0.0,1.0,False
+DA_P3,4,Greedy-전체교차로,GA-그룹 (교차점),5,0.0,1.0,False
+DA_P3,4,Greedy-전체교차로,GA-연속그룹 v3,5,-1.0016,0.0007,True
+DA_P3,4,Greedy-전체교차로,Greedy-교차로,5,0.0,1.0,False
+DA_P3,4,Greedy-전체교차로,Grid top-K,5,25.1213,0.0,True
+DA_P3,4,Greedy-전체교차로,PPO,5,0.0,1.0,False
+DA_P3,4,Greedy-전체교차로,최적해(ILP),5,0.0,1.0,False
+DA_P3,5,DQN,GA-그룹 (교차점),5,-0.1094,0.3576,False
+DA_P3,5,DQN,GA-연속그룹 v3,5,-4.6506,0.0,True
+DA_P3,5,DQN,Greedy-교차로,5,-0.2732,0.0606,False
+DA_P3,5,DQN,Greedy-전체교차로,5,-0.2732,0.0606,False
+DA_P3,5,DQN,Grid top-K,5,25.6131,0.0,True
+DA_P3,5,DQN,PPO,5,-0.2732,0.0606,False
+DA_P3,5,DQN,최적해(ILP),5,-0.1094,0.3576,False
+DA_P3,6,Greedy-전체교차로,DQN,5,3.0437,0.0001,True
+DA_P3,6,Greedy-전체교차로,GA-그룹 (교차점),5,-0.1522,0.478,False
+DA_P3,6,Greedy-전체교차로,GA-연속그룹 v3,5,-4.3218,0.0,True
+DA_P3,6,Greedy-전체교차로,Greedy-교차로,5,0.0,1.0,False
+DA_P3,6,Greedy-전체교차로,Grid top-K,5,25.6512,0.0,True
+DA_P3,6,Greedy-전체교차로,PPO,5,0.0,1.0,False
+DA_P3,6,Greedy-전체교차로,최적해(ILP),5,-0.1522,0.478,False
+DA_P3,7,DQN,GA-그룹 (교차점),5,0.1235,0.3857,False
+DA_P3,7,DQN,GA-연속그룹 v3,5,-4.4412,0.0,True
+DA_P3,7,DQN,Greedy-교차로,5,0.2736,0.0946,False
+DA_P3,7,DQN,Greedy-전체교차로,5,0.2736,0.0946,False
+DA_P3,7,DQN,Grid top-K,5,28.2042,0.0,True
+DA_P3,7,DQN,PPO,5,0.2736,0.0946,False
+DA_P3,7,DQN,최적해(ILP),5,0.1235,0.3857,False
+DA_P3,8,DQN,GA-그룹 (교차점),5,-0.4601,0.0487,True
+DA_P3,8,DQN,GA-연속그룹 v3,5,-3.3063,0.0,True
+DA_P3,8,DQN,Greedy-교차로,5,0.0404,0.8178,False
+DA_P3,8,DQN,Greedy-전체교차로,5,-0.9275,0.002,True
+DA_P3,8,DQN,Grid top-K,5,23.8335,0.0,True
+DA_P3,8,DQN,PPO,5,-0.9275,0.002,True
+DA_P3,8,DQN,최적해(ILP),5,-0.8651,0.0012,True
+DA_P3,9,GA-연속그룹 v3,DQN,5,5.0238,0.0,True
+DA_P3,9,GA-연속그룹 v3,GA-그룹 (교차점),5,5.5702,0.0,True
+DA_P3,9,GA-연속그룹 v3,Greedy-교차로,5,5.2852,0.0,True
+DA_P3,9,GA-연속그룹 v3,Greedy-전체교차로,5,5.0929,0.0,True
+DA_P3,9,GA-연속그룹 v3,Grid top-K,5,30.2006,0.0,True
+DA_P3,9,GA-연속그룹 v3,PPO,5,5.0929,0.0,True
+DA_P3,9,GA-연속그룹 v3,최적해(ILP),5,5.0454,0.0,True
+DA_P3,10,Greedy-전체교차로,DQN,5,2.0527,0.0001,True
+DA_P3,10,Greedy-전체교차로,GA-그룹 (교차점),5,-0.2384,0.1429,False
+DA_P3,10,Greedy-전체교차로,GA-연속그룹 v3,5,-1.5649,0.0003,True
+DA_P3,10,Greedy-전체교차로,Greedy-교차로,5,0.4078,0.0359,True
+DA_P3,10,Greedy-전체교차로,Grid top-K,5,28.7315,0.0,True
+DA_P3,10,Greedy-전체교차로,PPO,5,0.0,1.0,False
+DA_P3,10,Greedy-전체교차로,최적해(ILP),5,2.4838,0.0,True
 P1,1,Greedy-전체교차로,DQN,5,0.0,1.0,False
 P1,1,Greedy-전체교차로,GA-그룹 (교차점),5,0.0,1.0,False
 P1,1,Greedy-전체교차로,GA-연속그룹,5,4.177,0.0,True
@@ -33,15 +243,15 @@ P1,4,DQN,Greedy-전체교차로,5,1.1822,0.0,True
 P1,4,DQN,Grid top-K,5,34.9183,0.0,True
 P1,4,DQN,PPO,5,1.1822,0.0,True
 P1,4,DQN,최적해(ILP),5,1.1822,0.0,True
-P1,5,Greedy-전체교차로,DQN,5,0.0,1.0,False
-P1,5,Greedy-전체교차로,GA-그룹 (교차점),5,0.2189,0.0,True
-P1,5,Greedy-전체교차로,GA-연속그룹,5,-0.9033,0.0,True
-P1,5,Greedy-전체교차로,GA-연속그룹 (기존 연산),5,11.2422,0.0,True
-P1,5,Greedy-전체교차로,GA-연속그룹 v3,5,-3.7736,0.0,True
-P1,5,Greedy-전체교차로,Greedy-교차로,5,0.0,1.0,False
-P1,5,Greedy-전체교차로,Grid top-K,5,39.294,0.0,True
-P1,5,Greedy-전체교차로,PPO,5,0.0,1.0,False
-P1,5,Greedy-전체교차로,최적해(ILP),5,0.0,1.0,False
+P1,5,GA-그룹 (교차점),DQN,5,-0.2189,0.0,True
+P1,5,GA-그룹 (교차점),GA-연속그룹,5,-1.1222,0.0,True
+P1,5,GA-그룹 (교차점),GA-연속그룹 (기존 연산),5,11.0233,0.0,True
+P1,5,GA-그룹 (교차점),GA-연속그룹 v3,5,-3.9925,0.0,True
+P1,5,GA-그룹 (교차점),Greedy-교차로,5,-0.2189,0.0,True
+P1,5,GA-그룹 (교차점),Greedy-전체교차로,5,-0.2189,0.0,True
+P1,5,GA-그룹 (교차점),Grid top-K,5,39.0751,0.0,True
+P1,5,GA-그룹 (교차점),PPO,5,-0.2189,0.0,True
+P1,5,GA-그룹 (교차점),최적해(ILP),5,-0.2189,0.0,True
 P1,6,Grid top-K,DQN,5,-25.6742,0.0,True
 P1,6,Grid top-K,GA-그룹 (교차점),5,-25.6742,0.0,True
 P1,6,Grid top-K,GA-연속그룹,5,-24.9455,0.0,True
