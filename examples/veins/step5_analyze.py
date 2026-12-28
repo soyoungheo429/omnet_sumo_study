@@ -49,9 +49,9 @@ MET_INFO = [("RSSI_Mean_dBm", "RSSI(dBm)", 1), ("PER", "PER(%)", -1), ("Collisio
             ("Channel_Busy", "채널 점유율(%)", -1)]   # 표에만
 TIME = ("Time_s", "계산 시간(s)", -1)
 EXCLUDE = {"GA-집합 (도로점)"}   # 이번 비교에서 제외 (--include-all 로 포함)
-EN = {"GA-그룹 (교차점)": "Group-GA (junction candidates)", "GA-연속그룹 (교차로 30m)": "Continuous GA (junction 30 m)", "GA-연속그룹 (도로변)": "Continuous GA (roadside)", "GA-연속그룹 v3 (차폐 미고려)": "Continuous GA (obstacle-unaware)", "Greedy-교차로 (차폐 미고려)": "Greedy-intersection (obstacle-unaware)", "GA-연속그룹 v3": "Continuous group-GA v3 (proposed)", "GA-연속그룹 (기존 연산)": "Continuous group-GA v1 (old operators)", "Grid top-K": "Grid top-K", "Greedy-교차로": "Greedy-intersection", "Greedy-전체교차로": "Greedy-all junctions",
+EN = {"GA-그룹 (교차점)": "Group-GA (junction candidates)", "GA-연속그룹 (교차로 30m)": "Continuous GA (junction 30 m)", "GA-연속그룹 (도로변)": "Continuous GA (roadside)", "GA-연속그룹 v3 (차폐 미고려)": "Continuous GA (obstacle-unaware)", "Greedy-교차로 (차폐 미고려)": "Greedy-intersection (obstacle-unaware)", "Greedy-교차로 (도로 정보만)": "Greedy-intersection (road only)", "GA-연속그룹 v3": "Continuous group-GA v3 (proposed)", "GA-연속그룹 (기존 연산)": "Continuous group-GA v1 (old operators)", "Grid top-K": "Grid top-K", "Greedy-교차로": "Greedy-intersection", "Greedy-전체교차로": "Greedy-all junctions",
       "GA-집합 (도로점)": "Set-GA", "GA-연속그룹": "Continuous group-GA v2", "PPO": "PPO", "DQN": "DQN", "최적해(ILP)": "ILP (optimal)"}
-COL = {"GA-그룹 (교차점)": "#d4a017", "GA-연속그룹 (교차로 30m)": "#6a4ce2", "GA-연속그룹 (도로변)": "#2ca02c", "GA-연속그룹 v3 (차폐 미고려)": "#ffbb78", "Greedy-교차로 (차폐 미고려)": "#9ecae1", "GA-연속그룹 v3": "#ff7f0e", "GA-연속그룹 (기존 연산)": "#f3d27a", "Grid top-K": "#8d8c86", "Greedy-교차로": "#2a6fdb", "Greedy-전체교차로": "#1b998b", "GA-집합 (도로점)": "#eb6834",
+COL = {"GA-그룹 (교차점)": "#d4a017", "GA-연속그룹 (교차로 30m)": "#6a4ce2", "GA-연속그룹 (도로변)": "#2ca02c", "GA-연속그룹 v3 (차폐 미고려)": "#ffbb78", "Greedy-교차로 (차폐 미고려)": "#9ecae1", "Greedy-교차로 (도로 정보만)": "#17becf", "GA-연속그룹 v3": "#ff7f0e", "GA-연속그룹 (기존 연산)": "#f3d27a", "Grid top-K": "#8d8c86", "Greedy-교차로": "#2a6fdb", "Greedy-전체교차로": "#1b998b", "GA-집합 (도로점)": "#eb6834",
        "GA-연속그룹": "#e3a008", "PPO": "#8e44ad", "DQN": "#c0392b", "최적해(ILP)": "#0b0b0b"}
 PAT = {"P1": "Erlangen P1 random", "P2": "Erlangen P2 downtown", "P3": "Erlangen P3 arterial",
        "DA_P1": "Darmstadt P1 random", "DA_P2": "Darmstadt P2 downtown", "DA_P3": "Darmstadt P3 arterial",

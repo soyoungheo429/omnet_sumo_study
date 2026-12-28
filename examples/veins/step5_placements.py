@@ -196,6 +196,7 @@ V3N = "GA-연속그룹 (교차로 30m)"   # 같은 GA, 후보 = 교차점 반경
 V3E = "GA-연속그룹 (도로변)"        # 같은 GA, 후보 = 도로 중심선에서 edge_radius(10m) 안의 격자 칸 (도로에 붙여 설치)
 V3_NO = "GA-연속그룹 v3 (차폐 미고려)"     # 같은 GA, 배치를 정할 때만 건물 감쇠를 뺀 근사 모델 사용 (평가·시뮬은 건물 포함)
 GR_NO = "Greedy-교차로 (차폐 미고려)"      # 교차로 정보 기반 그리디, 배치를 정할 때만 건물 감쇠 제외
+GR_ROAD = "Greedy-교차로 (도로 정보만)"    # 차량 위치 없이 도로 위 10m 간격 점을 수요로 보고 고르는 그리디 (교통 데이터 불필요)
 
 
 def ga_junction(B, S, a):
@@ -303,6 +304,22 @@ def no_obstacle(S, F, pdir, a, A):
     return cl0.prep_s, ga, prep_g, gr
 
 
+def road_only_greedy(S, F, A, a):
+    """차량 위치(궤적) 없이 도로 위 road_demand_step m 간격 점을 수요로 삼아 교차로 그리디 → (준비초, rows)"""
+    t = time.time()
+    Sr = Surrogate(F["poly"], F["snap"])
+    Sr.pts = np.asarray(CA.road_points(F["net"], a.road_demand_step), float)
+    Sr._cache = {}
+    Ar = cm_from(A.coords, np.vstack([Sr.covered(tuple(c)) for c in A.coords]))
+    prep = time.time() - t
+    print(f"  도로 정보만: 도로 점 {len(Sr.pts)}개, 교차로 {len(A.coords)}곳 {prep:.0f}s", flush=True)
+    rows = []
+    for K in KS:
+        t = time.perf_counter(); sel = greedy_marginal(Ar, K)[0]; sec = time.perf_counter() - t
+        rows.append((K, A.coords[sel], sec))
+    return prep, rows
+
+
 def bf_check(B, p, pdir, a):
     """최적해 검증: 교차점 후보에서 K곳 조합 전수 조사(가지치기) ↔ ILP 값 비교 → optimal_check.csv"""
     from rsu_lib.bruteforce import brute_force_max_cover
@@ -372,6 +389,9 @@ def rerun_only(S, F, p, pdir, a, cms, secs):
         tp, ga, tg, gr = no_obstacle(S, F, pdir, a, cms["A"])
         P, T = put(P, T, V3_NO, ga, tp)
         P, T = put(P, T, GR_NO, gr, secs["A"] + tg)
+    if "road" in todo:
+        tp, rows = road_only_greedy(S, F, cms["A"], a)
+        P, T = put(P, T, GR_ROAD, rows, tp)
     if "bf" in todo:
         bf_check(cms["B"], p, pdir, a)
     save(S, P, T, p, pdir)
@@ -477,10 +497,11 @@ def main():
     ap.add_argument("--road-step", type=float, default=25.0, help="집합 GA 도로 위 후보점 간격(m). 큰 지도는 50")
     ap.add_argument("--cga-ks", default="", help="연속 GA v2 돌릴 K (기본 생략, 예: 1,2,...,10)")
     ap.add_argument("--with-setga", action="store_true", help="집합 GA도 실행 (기본 제외)")
-    ap.add_argument("--only", default="", help="일부만 다시 돌려 기존 결과에 반영: v3 (연속 GA v3), v3j (같은 GA, 교차점 후보), v3n (같은 GA, 교차점 반경 30m 안), v3e (같은 GA, 도로변 10m 안), noobs (차폐 미고려로 배치한 GA·그리디), bf (최적해 전수조사 검증). 예: --only v3j")
+    ap.add_argument("--only", default="", help="일부만 다시 돌려 기존 결과에 반영: v3 (연속 GA v3), v3j (같은 GA, 교차점 후보), v3n (같은 GA, 교차점 반경 30m 안), v3e (같은 GA, 도로변 10m 안), noobs (차폐 미고려로 배치한 GA·그리디), road (도로 정보만 쓰는 교차로 그리디), bf (최적해 전수조사 검증). 예: --only v3j")
     ap.add_argument("--lat-step", type=float, default=5.0, help="v3 커버 지도 간격(m)")
     ap.add_argument("--near-radius", type=float, default=30.0, help="v3n: 교차점 반경(m) 안의 격자 칸만 후보")
     ap.add_argument("--edge-radius", type=float, default=10.0, help="v3e: 도로 중심선에서 이 거리(m) 안의 격자 칸만 후보 (도로에 붙여 설치)")
+    ap.add_argument("--road-demand-step", type=float, default=10.0, help="road: 도로 정보만 그리디의 수요점 간격(m)")
     ap.add_argument("--lat-buffer", type=float, default=30.0, help="v3 커버 지도 범위: 도로 양옆(m)")
     ap.add_argument("--workers", type=int, default=0, help="커버 지도 병렬 계산 프로세스 수 (0 = CPU 전부)")
     ap.add_argument("--cga3-pop", type=int, default=50)
