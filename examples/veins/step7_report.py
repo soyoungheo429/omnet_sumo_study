@@ -30,6 +30,18 @@ LBL = {"Greedy-교차로": "교차로 정보 기반 (algo1 수정)", "Greedy-전
        "GA-연속그룹 v3": "**연속 GA v3 (제안)**", "GA-그룹 (교차점)": "GA (제안, 교차점 후보 = 최적해와 같은 조건)", "GA-연속그룹 (교차로 30m)": "연속 GA (교차로 반경 30m 후보)", "GA-연속그룹 (도로변)": "연속 GA (도로변 10m 후보)", "GA-연속그룹 v3 (차폐 미고려)": "연속 GA (차폐 미고려)", "Greedy-교차로 (차폐 미고려)": "교차로 정보 기반 (차폐 미고려)", "Greedy-교차로 (도로 정보만)": "교차로 정보 기반 (도로 정보만, 차량 위치 없음)", "GA-연속그룹": "연속 GA v2", "GA-연속그룹 (기존 연산)": "연속 GA v1 (기존 연산)",
        "PPO": "PPO", "DQN": "DQN", "최적해(ILP)": "최적해 (ILP, HiGHS 솔버)", "Grid top-K": "격자 top-K",
        "GA-집합 (도로점)": "집합 GA"}
+
+
+class _Fallback(dict):
+    """이름표·색이 정해지지 않은 새 방법(예: 원형 R300m)도 그림·보고서에서 오류 없이 쓰기 위한 기본값"""
+    def __init__(self, d, default=None):
+        super().__init__(d); self.default = default
+
+    def __missing__(self, k):
+        return k if self.default is None else self.default
+
+
+LBL = _Fallback(LBL)
 ORDER = list(LBL)
 MAPS = {"": "에를랑겐", "DA": "담슈타트", "GN": "강남"}
 PATN = {"P1": "트래픽1 (P1 랜덤)", "P2": "트래픽2 (P2 도심 집중)", "P3": "트래픽3 (P3 간선 통과)"}

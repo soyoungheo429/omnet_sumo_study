@@ -8,3 +8,7 @@ examples/veins/results/
 __pycache__/
 *.so
 run_log*.txt
+
+# 커버 지도 캐시(용량 큼, 각 컴퓨터에서 다시 생성)
+examples/veins/experiment_results/**/_lattice_*.npz
+examples/veins/experiment_results/**/_localtest_*.npz

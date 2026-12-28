@@ -320,6 +320,27 @@ def road_only_greedy(S, F, A, a):
     return prep, rows
 
 
+def unaware_models(S, F, pdir, a, A):
+    """차폐 미고려 비교 ②③: 원형 범위(diskR) / 도심 경로 손실 지수(expA) 모델로 배치를 정함 (평가는 건물 포함 모델)
+    반환: [(방법 이름, 준비초, rows)]"""
+    out = []
+    for tag in [t.strip() for t in a.unaware_models.split(",") if t.strip()]:
+        if tag.startswith("disk"):
+            r = float(tag[4:]); S0 = Surrogate(F["poly"], F["snap"], obstacles=False, disk_r=r); lab = f"원형 R{r:g}m"
+        else:
+            e = float(tag[3:]); S0 = Surrogate(F["poly"], F["snap"], obstacles=False, pl_exp=e); lab = f"경로손실 지수{e:g}"
+        cl0 = _lattice(S0, F, pdir, a, tag="_" + tag)
+        out.append((f"GA-연속그룹 v3 ({lab})", cl0.prep_s, _ga_rows(cl0, S0, a, f"연속 GA ({lab})")))
+        t = time.time()
+        A0 = cm_from(A.coords, np.vstack([S0.covered(tuple(c)) for c in A.coords]))
+        tg = time.time() - t
+        gr = []
+        for K in KS:
+            t = time.perf_counter(); sel = greedy_marginal(A0, K)[0]; gr.append((K, A.coords[sel], time.perf_counter() - t))
+        out.append((f"Greedy-교차로 ({lab})", tg, gr))
+    return out
+
+
 def bf_check(B, p, pdir, a):
     """최적해 검증: 교차점 후보에서 K곳 조합 전수 조사(가지치기) ↔ ILP 값 비교 → optimal_check.csv"""
     from rsu_lib.bruteforce import brute_force_max_cover
@@ -389,6 +410,9 @@ def rerun_only(S, F, p, pdir, a, cms, secs):
         tp, ga, tg, gr = no_obstacle(S, F, pdir, a, cms["A"])
         P, T = put(P, T, V3_NO, ga, tp)
         P, T = put(P, T, GR_NO, gr, secs["A"] + tg)
+    if "unaware" in todo:
+        for m, tp, rows in unaware_models(S, F, pdir, a, cms["A"]):
+            P, T = put(P, T, m, rows, tp)
     if "road" in todo:
         tp, rows = road_only_greedy(S, F, cms["A"], a)
         P, T = put(P, T, GR_ROAD, rows, tp)
@@ -449,6 +473,19 @@ COL = {"GA-그룹 (교차점)": "#d4a017", "GA-연속그룹 v3": "#ff7f0e", "GA-
        "GA-연속그룹": "#e3a008", "PPO": "#8e44ad", "DQN": "#c0392b", "최적해(ILP)": "#0b0b0b"}
 
 
+class _Fallback(dict):
+    """이름표·색이 정해지지 않은 새 방법(예: 원형 R300m)도 그림·보고서에서 오류 없이 쓰기 위한 기본값"""
+    def __init__(self, d, default=None):
+        super().__init__(d); self.default = default
+
+    def __missing__(self, k):
+        return k if self.default is None else self.default
+
+
+EN = _Fallback(EN)
+COL = _Fallback(COL, "#999999")
+
+
 def figures(S, P, T, p, pdir):
     """예측 커버 곡선, K별 계산 시간, K=5/10 배치 지도 (방법별)"""
     ms = [m for m in EN if m in set(P.Method)]
@@ -497,11 +534,13 @@ def main():
     ap.add_argument("--road-step", type=float, default=25.0, help="집합 GA 도로 위 후보점 간격(m). 큰 지도는 50")
     ap.add_argument("--cga-ks", default="", help="연속 GA v2 돌릴 K (기본 생략, 예: 1,2,...,10)")
     ap.add_argument("--with-setga", action="store_true", help="집합 GA도 실행 (기본 제외)")
-    ap.add_argument("--only", default="", help="일부만 다시 돌려 기존 결과에 반영: v3 (연속 GA v3), v3j (같은 GA, 교차점 후보), v3n (같은 GA, 교차점 반경 30m 안), v3e (같은 GA, 도로변 10m 안), noobs (차폐 미고려로 배치한 GA·그리디), road (도로 정보만 쓰는 교차로 그리디), bf (최적해 전수조사 검증). 예: --only v3j")
+    ap.add_argument("--only", default="", help="일부만 다시 돌려 기존 결과에 반영: v3 (연속 GA v3), v3j (같은 GA, 교차점 후보), v3n (같은 GA, 교차점 반경 30m 안), v3e (같은 GA, 도로변 10m 안), noobs (차폐 미고려로 배치한 GA·그리디), road (도로 정보만 쓰는 교차로 그리디), unaware (원형 범위·경로 손실 지수로 배치한 GA·그리디), bf (최적해 전수조사 검증). 예: --only v3j")
     ap.add_argument("--lat-step", type=float, default=5.0, help="v3 커버 지도 간격(m)")
     ap.add_argument("--near-radius", type=float, default=30.0, help="v3n: 교차점 반경(m) 안의 격자 칸만 후보")
     ap.add_argument("--edge-radius", type=float, default=10.0, help="v3e: 도로 중심선에서 이 거리(m) 안의 격자 칸만 후보 (도로에 붙여 설치)")
     ap.add_argument("--road-demand-step", type=float, default=10.0, help="road: 도로 정보만 그리디의 수요점 간격(m)")
+    ap.add_argument("--unaware-models", default="disk200,disk300,disk400,disk500,exp2.2,exp2.5,exp2.7,exp3",
+                    help="unaware: 차폐 미고려 비교 모델 (diskR = 원형 범위 R m, expA = 경로 손실 지수 A)")
     ap.add_argument("--lat-buffer", type=float, default=30.0, help="v3 커버 지도 범위: 도로 양옆(m)")
     ap.add_argument("--workers", type=int, default=0, help="커버 지도 병렬 계산 프로세스 수 (0 = CPU 전부)")
     ap.add_argument("--cga3-pop", type=int, default=50)

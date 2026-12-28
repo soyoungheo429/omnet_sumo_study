@@ -53,6 +53,19 @@ EN = {"GA-그룹 (교차점)": "Group-GA (junction candidates)", "GA-연속그�
       "GA-집합 (도로점)": "Set-GA", "GA-연속그룹": "Continuous group-GA v2", "PPO": "PPO", "DQN": "DQN", "최적해(ILP)": "ILP (optimal)"}
 COL = {"GA-그룹 (교차점)": "#d4a017", "GA-연속그룹 (교차로 30m)": "#6a4ce2", "GA-연속그룹 (도로변)": "#2ca02c", "GA-연속그룹 v3 (차폐 미고려)": "#ffbb78", "Greedy-교차로 (차폐 미고려)": "#9ecae1", "Greedy-교차로 (도로 정보만)": "#17becf", "GA-연속그룹 v3": "#ff7f0e", "GA-연속그룹 (기존 연산)": "#f3d27a", "Grid top-K": "#8d8c86", "Greedy-교차로": "#2a6fdb", "Greedy-전체교차로": "#1b998b", "GA-집합 (도로점)": "#eb6834",
        "GA-연속그룹": "#e3a008", "PPO": "#8e44ad", "DQN": "#c0392b", "최적해(ILP)": "#0b0b0b"}
+
+
+class _Fallback(dict):
+    """이름표·색이 정해지지 않은 새 방법(예: 원형 R300m)도 그림·보고서에서 오류 없이 쓰기 위한 기본값"""
+    def __init__(self, d, default=None):
+        super().__init__(d); self.default = default
+
+    def __missing__(self, k):
+        return k if self.default is None else self.default
+
+
+EN = _Fallback(EN)
+COL = _Fallback(COL, "#999999")
 PAT = {"P1": "Erlangen P1 random", "P2": "Erlangen P2 downtown", "P3": "Erlangen P3 arterial",
        "DA_P1": "Darmstadt P1 random", "DA_P2": "Darmstadt P2 downtown", "DA_P3": "Darmstadt P3 arterial",
        "GN_P1": "Gangnam P1 random", "GN_P2": "Gangnam P2 downtown", "GN_P3": "Gangnam P3 arterial"}
