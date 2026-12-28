@@ -193,6 +193,9 @@ def run_pattern(p, a):
 V3 = "GA-연속그룹 v3"
 V3J = "GA-그룹 (교차점)"   # 같은 GA를 최적해와 같은 후보(교차점)에서: 공정 비교용
 V3N = "GA-연속그룹 (교차로 30m)"   # 같은 GA, 후보 = 교차점 반경 30m 안의 5m 격자 칸 (교차로 설비만 쓰는 현실적 조건)
+V3E = "GA-연속그룹 (도로변)"        # 같은 GA, 후보 = 도로 중심선에서 edge_radius(10m) 안의 격자 칸 (도로에 붙여 설치)
+V3_NO = "GA-연속그룹 v3 (차폐 미고려)"     # 같은 GA, 배치를 정할 때만 건물 감쇠를 뺀 근사 모델 사용 (평가·시뮬은 건물 포함)
+GR_NO = "Greedy-교차로 (차폐 미고려)"      # 교차로 정보 기반 그리디, 배치를 정할 때만 건물 감쇠 제외
 
 
 def ga_junction(B, S, a):
@@ -253,6 +256,53 @@ def cga3_near(S, F, B, pdir, a):
     return cl.prep_s, rows
 
 
+def _lattice(S, F, pdir, a, tag=""):
+    from rsu_lib.lattice_ga import CoverLattice
+    return CoverLattice(S, F["net"], step=a.lat_step, buffer=a.lat_buffer, workers=a.workers,
+                        cache=os.path.join(pdir, f"_lattice_{a.lat_step:g}m_{a.lat_buffer:g}m{tag}.npz"))
+
+
+def _ga_rows(cl, S, a, label):
+    from rsu_lib.lattice_ga import LatticeGA
+    rows = []
+    for K in KS:
+        t = time.perf_counter(); best = None
+        for run in range(a.cga3_runs):
+            X, f, _ = LatticeGA(cl, K, pop=a.cga3_pop, gens=a.cga3_gens, seed=run, init_pts=S.pts).run()
+            if best is None or f > best[1]:
+                best = (X, f)
+        sec = time.perf_counter() - t
+        print(f"  {label} K={K}: {best[1]:.2f}% (배치 결정용 모델 기준)  {sec:.1f}s", flush=True)
+        rows.append((K, best[0], sec))
+    return rows
+
+
+def cga3_edge(S, F, pdir, a):
+    """연속 GA v3와 같은 연산·예산, 후보만 '도로 중심선에서 edge_radius m 안'의 격자 칸 (도로에 붙여 설치)"""
+    from scipy.spatial import cKDTree
+    cl = _lattice(S, F, pdir, a)
+    d, _ = cKDTree(np.asarray(CA.road_points(F["net"], 1.0), float)).query(cl.coords)
+    sub = cl.subset(d <= a.edge_radius)
+    print(f"  도로변 {a.edge_radius:g}m 후보: {len(sub.coords)}칸 (전체 {len(cl.coords)}칸 중)", flush=True)
+    return cl.prep_s, _ga_rows(sub, S, a, f"연속 GA (도로변 {a.edge_radius:g}m)")
+
+
+def no_obstacle(S, F, pdir, a, A):
+    """차폐 미고려 비교: 건물 감쇠를 뺀 근사 모델(자유공간만)로 배치를 정함 → 반환 (GA 준비초, GA rows, 그리디 준비초, 그리디 rows)"""
+    S0 = Surrogate(F["poly"], F["snap"], obstacles=False)
+    cl0 = _lattice(S0, F, pdir, a, tag="_noobs")
+    ga = _ga_rows(cl0, S0, a, "연속 GA (차폐 미고려)")
+    t = time.time()
+    A0 = cm_from(A.coords, np.vstack([S0.covered(tuple(c)) for c in A.coords]))
+    prep_g = time.time() - t
+    gr = []
+    for K in KS:
+        t = time.perf_counter(); sel = greedy_marginal(A0, K)[0]; sec = time.perf_counter() - t
+        gr.append((K, A.coords[sel], sec))
+        print(f"  그리디-교차로 (차폐 미고려) K={K}: {A0.cover(sel):.2f}% (배치 결정용 모델 기준)", flush=True)
+    return cl0.prep_s, ga, prep_g, gr
+
+
 def bf_check(B, p, pdir, a):
     """최적해 검증: 교차점 후보에서 K곳 조합 전수 조사(가지치기) ↔ ILP 값 비교 → optimal_check.csv"""
     from rsu_lib.bruteforce import brute_force_max_cover
@@ -305,6 +355,23 @@ def rerun_only(S, F, p, pdir, a, cms, secs):
                             Pred_Cover=round(S.cover_pct([tuple(q) for q in c]), 2), Time_K_s=round(sec, 4)))
         P = pd.concat([P, pd.DataFrame(new)], ignore_index=True)
         T = pd.concat([T, pd.DataFrame([dict(Method=V3N, Prep_s=tp, Train_s=0)])], ignore_index=True)
+    def put(P, T, m, rows, prep):
+        P, T = P[P.Method != m], T[T.Method != m]
+        new = []
+        for K, X, sec in rows:
+            c = [[round(float(x), 2), round(float(y), 2)] for x, y in X]
+            new.append(dict(Pattern=p, Method=m, K=K, Coords=json.dumps(c),
+                            Pred_Cover=round(S.cover_pct([tuple(q) for q in c]), 2), Time_K_s=round(sec, 4)))
+            print(f"    → {m} K={K}: 건물 포함 근사 커버 {new[-1]['Pred_Cover']:.2f}%", flush=True)
+        return (pd.concat([P, pd.DataFrame(new)], ignore_index=True),
+                pd.concat([T, pd.DataFrame([dict(Method=m, Prep_s=prep, Train_s=0)])], ignore_index=True))
+    if "v3e" in todo:
+        tp, rows = cga3_edge(S, F, pdir, a)
+        P, T = put(P, T, V3E, rows, tp)
+    if "noobs" in todo:
+        tp, ga, tg, gr = no_obstacle(S, F, pdir, a, cms["A"])
+        P, T = put(P, T, V3_NO, ga, tp)
+        P, T = put(P, T, GR_NO, gr, secs["A"] + tg)
     if "bf" in todo:
         bf_check(cms["B"], p, pdir, a)
     save(S, P, T, p, pdir)
@@ -410,9 +477,10 @@ def main():
     ap.add_argument("--road-step", type=float, default=25.0, help="집합 GA 도로 위 후보점 간격(m). 큰 지도는 50")
     ap.add_argument("--cga-ks", default="", help="연속 GA v2 돌릴 K (기본 생략, 예: 1,2,...,10)")
     ap.add_argument("--with-setga", action="store_true", help="집합 GA도 실행 (기본 제외)")
-    ap.add_argument("--only", default="", help="일부만 다시 돌려 기존 결과에 반영: v3 (연속 GA v3), v3j (같은 GA, 교차점 후보), v3n (같은 GA, 교차점 반경 30m 안), bf (최적해 전수조사 검증). 예: --only v3j")
+    ap.add_argument("--only", default="", help="일부만 다시 돌려 기존 결과에 반영: v3 (연속 GA v3), v3j (같은 GA, 교차점 후보), v3n (같은 GA, 교차점 반경 30m 안), v3e (같은 GA, 도로변 10m 안), noobs (차폐 미고려로 배치한 GA·그리디), bf (최적해 전수조사 검증). 예: --only v3j")
     ap.add_argument("--lat-step", type=float, default=5.0, help="v3 커버 지도 간격(m)")
     ap.add_argument("--near-radius", type=float, default=30.0, help="v3n: 교차점 반경(m) 안의 격자 칸만 후보")
+    ap.add_argument("--edge-radius", type=float, default=10.0, help="v3e: 도로 중심선에서 이 거리(m) 안의 격자 칸만 후보 (도로에 붙여 설치)")
     ap.add_argument("--lat-buffer", type=float, default=30.0, help="v3 커버 지도 범위: 도로 양옆(m)")
     ap.add_argument("--workers", type=int, default=0, help="커버 지도 병렬 계산 프로세스 수 (0 = CPU 전부)")
     ap.add_argument("--cga3-pop", type=int, default=50)

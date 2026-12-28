@@ -74,7 +74,9 @@ def load_points(snap_csv):
 
 
 class Surrogate:
-    def __init__(self, poly_xml, snap_csv, thresh_dbm=THRESH_DBM, gain_db=ANT_GAIN_DB):
+    def __init__(self, poly_xml, snap_csv, thresh_dbm=THRESH_DBM, gain_db=ANT_GAIN_DB, obstacles=True):
+        # obstacles=False: 건물 감쇠를 빼고 자유공간 경로 손실만 계산 (차폐 미고려 비교 실험용)
+        self.obstacles = obstacles
         self.polys = load_buildings(poly_xml)
         self.pts, self.snap = load_points(snap_csv)
         self.thresh = thresh_dbm
@@ -205,7 +207,7 @@ class Surrogate:
             dist = np.maximum(dd[idx], 1.0)
             pr = TX_DBM + self.gain + 20 * np.log10(WAVELEN / (4 * math.pi * dist))
             # 자유공간만으로도 임계값 미달이면 건물 계산 생략
-            need = pr >= self.thresh - 0.0
+            need = (pr >= self.thresh - 0.0) & self.obstacles
             sub = idx[need]
             pr2 = pr.copy()
             pr2[need] -= (self._obstacle_loss_fast if FAST else self._obstacle_loss)(s, self.pts[sub])
