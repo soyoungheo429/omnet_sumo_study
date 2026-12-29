@@ -193,6 +193,7 @@ def run_pattern(p, a):
 V3 = "GA-연속그룹 v3"
 V3J = "GA-그룹 (교차점)"   # 같은 GA를 최적해와 같은 후보(교차점)에서: 공정 비교용
 V3N = "GA-연속그룹 (교차로 30m)"   # 같은 GA, 후보 = 교차점 반경 30m 안의 5m 격자 칸 (교차로 설비만 쓰는 현실적 조건)
+V3EJ = "GA-연속그룹 (도로변+교차로)"  # 같은 GA, 후보 = 도로변 edge_radius m 안 + 교차로 면 + 교차점 195곳 (ILP 후보 전부 포함)
 V3E = "GA-연속그룹 (도로변)"        # 같은 GA, 후보 = 도로 중심선에서 edge_radius(10m) 안의 격자 칸 (도로에 붙여 설치)
 V3_NO = "GA-연속그룹 v3 (차폐 미고려)"     # 같은 GA, 배치를 정할 때만 건물 감쇠를 뺀 근사 모델 사용 (평가·시뮬은 건물 포함)
 GR_NO = "Greedy-교차로 (차폐 미고려)"      # 교차로 정보 기반 그리디, 배치를 정할 때만 건물 감쇠 제외
@@ -286,6 +287,28 @@ def cga3_edge(S, F, pdir, a):
     sub = cl.subset(d <= a.edge_radius)
     print(f"  도로변 {a.edge_radius:g}m 후보: {len(sub.coords)}칸 (전체 {len(cl.coords)}칸 중)", flush=True)
     return cl.prep_s, _ga_rows(sub, S, a, f"연속 GA (도로변 {a.edge_radius:g}m)")
+
+
+def cga3_edge_junc(S, F, pdir, a, B):
+    """도로변 후보에 교차로 면을 더함: SUMO 도로 중심선은 교차로 경계에서 끊겨 교차점 중심(ILP 후보)이 도로변 후보에서 빠지는 문제 보완
+    후보 = 도로 중심선 edge_radius m 안 칸 + 교차로 다각형 안 칸 + 교차점 195곳(ILP와 같은 점, 커버 값 재사용)"""
+    from scipy.spatial import cKDTree
+    from matplotlib.path import Path
+    cl = _lattice(S, F, pdir, a)
+    d, _ = cKDTree(np.asarray(CA.road_points(F["net"], 1.0), float)).query(cl.coords)
+    road = d <= a.edge_radius
+    inj = np.zeros(len(cl.coords), bool)
+    for P in CA.junction_shapes(F["net"]):
+        inj |= Path(P).contains_points(cl.coords)
+    sub = cl.subset(road | inj)
+    Bp = np.packbits(np.asarray(B.M, bool), axis=1)
+    assert Bp.shape[1] == sub.packed.shape[1], "교차점 커버와 격자 커버의 차량 위치 수가 다름"
+    sub.coords = np.vstack([sub.coords, np.asarray(B.coords, float)])
+    sub.packed = np.vstack([sub.packed, Bp])
+    sub.tree = cKDTree(sub.coords)
+    sub.lo, sub.hi = sub.coords.min(0), sub.coords.max(0)
+    print(f"  도로변 {a.edge_radius:g}m + 교차로 후보: {len(sub.coords)}칸 (도로변 {road.sum()}, 교차로 면에서 추가 {(inj & ~road).sum()}, 교차점 {len(B.coords)})", flush=True)
+    return cl.prep_s, _ga_rows(sub, S, a, f"연속 GA (도로변 {a.edge_radius:g}m+교차로)")
 
 
 def no_obstacle(S, F, pdir, a, A):
@@ -406,6 +429,9 @@ def rerun_only(S, F, p, pdir, a, cms, secs):
     if "v3e" in todo:
         tp, rows = cga3_edge(S, F, pdir, a)
         P, T = put(P, T, V3E, rows, tp)
+    if "v3ej" in todo:
+        tp, rows = cga3_edge_junc(S, F, pdir, a, cms["B"])
+        P, T = put(P, T, V3EJ, rows, tp)
     if "noobs" in todo:
         tp, ga, tg, gr = no_obstacle(S, F, pdir, a, cms["A"])
         P, T = put(P, T, V3_NO, ga, tp)
@@ -534,7 +560,7 @@ def main():
     ap.add_argument("--road-step", type=float, default=25.0, help="집합 GA 도로 위 후보점 간격(m). 큰 지도는 50")
     ap.add_argument("--cga-ks", default="", help="연속 GA v2 돌릴 K (기본 생략, 예: 1,2,...,10)")
     ap.add_argument("--with-setga", action="store_true", help="집합 GA도 실행 (기본 제외)")
-    ap.add_argument("--only", default="", help="일부만 다시 돌려 기존 결과에 반영: v3 (연속 GA v3), v3j (같은 GA, 교차점 후보), v3n (같은 GA, 교차점 반경 30m 안), v3e (같은 GA, 도로변 10m 안), noobs (차폐 미고려로 배치한 GA·그리디), road (도로 정보만 쓰는 교차로 그리디), unaware (원형 범위·경로 손실 지수로 배치한 GA·그리디), bf (최적해 전수조사 검증). 예: --only v3j")
+    ap.add_argument("--only", default="", help="일부만 다시 돌려 기존 결과에 반영: v3 (연속 GA v3), v3j (같은 GA, 교차점 후보), v3n (같은 GA, 교차점 반경 30m 안), v3e (같은 GA, 도로변 10m 안), v3ej (도로변 + 교차로 면 + 교차점), noobs (차폐 미고려로 배치한 GA·그리디), road (도로 정보만 쓰는 교차로 그리디), unaware (원형 범위·경로 손실 지수로 배치한 GA·그리디), bf (최적해 전수조사 검증). 예: --only v3j")
     ap.add_argument("--lat-step", type=float, default=5.0, help="v3 커버 지도 간격(m)")
     ap.add_argument("--near-radius", type=float, default=30.0, help="v3n: 교차점 반경(m) 안의 격자 칸만 후보")
     ap.add_argument("--edge-radius", type=float, default=10.0, help="v3e: 도로 중심선에서 이 거리(m) 안의 격자 칸만 후보 (도로에 붙여 설치)")

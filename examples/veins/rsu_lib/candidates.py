@@ -36,6 +36,18 @@ def all_junctions(net_xml):
     return out
 
 
+def junction_shapes(net_xml):
+    """교차로 면(SUMO junction shape 다각형) 목록 — all_junctions와 같은 기준 (시뮬레이션 좌표)"""
+    out = []
+    for j in _junctions(net_xml):
+        if j.get("type") in ("dead_end", "internal", "unregulated") or not j.get("shape"):
+            continue
+        P = [utm_to_sim(*map(float, xy.split(",")[:2])) for xy in j.get("shape").split()]
+        if len(P) >= 3:
+            out.append(np.asarray(P, float))
+    return out
+
+
 def road_points(net_xml, step=25.0):
     pts = []
     for e in ET.parse(net_xml).getroot().findall("edge"):
