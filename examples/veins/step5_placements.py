@@ -289,33 +289,49 @@ def cga3_edge(S, F, pdir, a):
     return cl.prep_s, _ga_rows(sub, S, a, f"연속 GA (도로변 {a.edge_radius:g}m)")
 
 
-def cga3_edge_junc(S, F, pdir, a, B):
-    """도로변 후보에 교차로 면을 더함: SUMO 도로 중심선은 교차로 경계에서 끊겨 교차점 중심(ILP 후보)이 도로변 후보에서 빠지는 문제 보완
-    후보 = 도로 중심선 edge_radius m 안 칸 + 교차로 다각형 안 칸 + 교차점 195곳(ILP와 같은 점, 커버 값 재사용)"""
+def _edge_junc(cl, F, a, B_coords, B_M):
+    """후보 = 도로 중심선 edge_radius m 안 칸 + 교차로 다각형 안 칸 + 교차점(B) 점. 칸별 커버 값은 cl 것을 재사용
+    (SUMO 도로 중심선은 교차로 경계에서 끊겨 교차점 중심이 도로변 후보에서 빠지는 문제 보완)"""
     from scipy.spatial import cKDTree
     from matplotlib.path import Path
-    cl = _lattice(S, F, pdir, a)
     d, _ = cKDTree(np.asarray(CA.road_points(F["net"], 1.0), float)).query(cl.coords)
     road = d <= a.edge_radius
     inj = np.zeros(len(cl.coords), bool)
     for P in CA.junction_shapes(F["net"]):
         inj |= Path(P).contains_points(cl.coords)
     sub = cl.subset(road | inj)
-    Bp = np.packbits(np.asarray(B.M, bool), axis=1)
+    Bp = np.packbits(np.asarray(B_M, bool), axis=1)
     assert Bp.shape[1] == sub.packed.shape[1], "교차점 커버와 격자 커버의 차량 위치 수가 다름"
-    sub.coords = np.vstack([sub.coords, np.asarray(B.coords, float)])
+    sub.coords = np.vstack([sub.coords, np.asarray(B_coords, float)])
     sub.packed = np.vstack([sub.packed, Bp])
     sub.tree = cKDTree(sub.coords)
     sub.lo, sub.hi = sub.coords.min(0), sub.coords.max(0)
-    print(f"  도로변 {a.edge_radius:g}m + 교차로 후보: {len(sub.coords)}칸 (도로변 {road.sum()}, 교차로 면에서 추가 {(inj & ~road).sum()}, 교차점 {len(B.coords)})", flush=True)
+    print(f"  도로변 {a.edge_radius:g}m + 교차로 후보: {len(sub.coords)}칸 (도로변 {road.sum()}, 교차로 면에서 추가 {(inj & ~road).sum()}, 교차점 {len(B_coords)})", flush=True)
+    return sub
+
+
+def cga3_edge_junc(S, F, pdir, a, B):
+    """도로변 + 교차로 후보에서 연속 GA (교차점 195곳 = ILP 후보 전부 포함)"""
+    cl = _lattice(S, F, pdir, a)
+    sub = _edge_junc(cl, F, a, B.coords, B.M)
     return cl.prep_s, _ga_rows(sub, S, a, f"연속 GA (도로변 {a.edge_radius:g}m+교차로)")
 
 
-def no_obstacle(S, F, pdir, a, A):
+def _ga_cand(cl0, S0, F, a, B):
+    """차폐 미고려 GA의 후보: --ga-cand edgej(기본) = 주 설정과 같은 도로변+교차로, v3 = 기존 도로 ±30m.
+    교차점 커버는 배치 결정 모델(S0)로 다시 계산"""
+    if a.ga_cand == "v3":
+        return cl0, "GA-연속그룹 v3 ({})"
+    M0 = np.vstack([S0.covered(tuple(c)) for c in B.coords])
+    return _edge_junc(cl0, F, a, B.coords, M0), "GA-연속그룹 (도로변+교차로, {})"
+
+
+def no_obstacle(S, F, pdir, a, A, B):
     """차폐 미고려 비교: 건물 감쇠를 뺀 근사 모델(자유공간만)로 배치를 정함 → 반환 (GA 준비초, GA rows, 그리디 준비초, 그리디 rows)"""
     S0 = Surrogate(F["poly"], F["snap"], obstacles=False)
     cl0 = _lattice(S0, F, pdir, a, tag="_noobs")
-    ga = _ga_rows(cl0, S0, a, "연속 GA (차폐 미고려)")
+    sub0, name = _ga_cand(cl0, S0, F, a, B)
+    ga = _ga_rows(sub0, S0, a, "연속 GA (차폐 미고려)")
     t = time.time()
     A0 = cm_from(A.coords, np.vstack([S0.covered(tuple(c)) for c in A.coords]))
     prep_g = time.time() - t
@@ -324,7 +340,7 @@ def no_obstacle(S, F, pdir, a, A):
         t = time.perf_counter(); sel = greedy_marginal(A0, K)[0]; sec = time.perf_counter() - t
         gr.append((K, A.coords[sel], sec))
         print(f"  그리디-교차로 (차폐 미고려) K={K}: {A0.cover(sel):.2f}% (배치 결정용 모델 기준)", flush=True)
-    return cl0.prep_s, ga, prep_g, gr
+    return cl0.prep_s, ga, prep_g, gr, name.format("차폐 미고려")
 
 
 def road_only_greedy(S, F, A, a):
@@ -343,7 +359,7 @@ def road_only_greedy(S, F, A, a):
     return prep, rows
 
 
-def unaware_models(S, F, pdir, a, A):
+def unaware_models(S, F, pdir, a, A, B):
     """차폐 미고려 비교 ②③: 원형 범위(diskR) / 도심 경로 손실 지수(expA) 모델로 배치를 정함 (평가는 건물 포함 모델)
     반환: [(방법 이름, 준비초, rows)]"""
     out = []
@@ -353,7 +369,8 @@ def unaware_models(S, F, pdir, a, A):
         else:
             e = float(tag[3:]); S0 = Surrogate(F["poly"], F["snap"], obstacles=False, pl_exp=e); lab = f"경로손실 지수{e:g}"
         cl0 = _lattice(S0, F, pdir, a, tag="_" + tag)
-        out.append((f"GA-연속그룹 v3 ({lab})", cl0.prep_s, _ga_rows(cl0, S0, a, f"연속 GA ({lab})")))
+        sub0, name = _ga_cand(cl0, S0, F, a, B)
+        out.append((name.format(lab), cl0.prep_s, _ga_rows(sub0, S0, a, f"연속 GA ({lab})")))
         t = time.time()
         A0 = cm_from(A.coords, np.vstack([S0.covered(tuple(c)) for c in A.coords]))
         tg = time.time() - t
@@ -433,11 +450,11 @@ def rerun_only(S, F, p, pdir, a, cms, secs):
         tp, rows = cga3_edge_junc(S, F, pdir, a, cms["B"])
         P, T = put(P, T, V3EJ, rows, tp)
     if "noobs" in todo:
-        tp, ga, tg, gr = no_obstacle(S, F, pdir, a, cms["A"])
-        P, T = put(P, T, V3_NO, ga, tp)
+        tp, ga, tg, gr, gname = no_obstacle(S, F, pdir, a, cms["A"], cms["B"])
+        P, T = put(P, T, gname, ga, tp)
         P, T = put(P, T, GR_NO, gr, secs["A"] + tg)
     if "unaware" in todo:
-        for m, tp, rows in unaware_models(S, F, pdir, a, cms["A"]):
+        for m, tp, rows in unaware_models(S, F, pdir, a, cms["A"], cms["B"]):
             P, T = put(P, T, m, rows, tp)
     if "road" in todo:
         tp, rows = road_only_greedy(S, F, cms["A"], a)
@@ -563,7 +580,9 @@ def main():
     ap.add_argument("--only", default="", help="일부만 다시 돌려 기존 결과에 반영: v3 (연속 GA v3), v3j (같은 GA, 교차점 후보), v3n (같은 GA, 교차점 반경 30m 안), v3e (같은 GA, 도로변 10m 안), v3ej (도로변 + 교차로 면 + 교차점), noobs (차폐 미고려로 배치한 GA·그리디), road (도로 정보만 쓰는 교차로 그리디), unaware (원형 범위·경로 손실 지수로 배치한 GA·그리디), bf (최적해 전수조사 검증). 예: --only v3j")
     ap.add_argument("--lat-step", type=float, default=5.0, help="v3 커버 지도 간격(m)")
     ap.add_argument("--near-radius", type=float, default=30.0, help="v3n: 교차점 반경(m) 안의 격자 칸만 후보")
-    ap.add_argument("--edge-radius", type=float, default=10.0, help="v3e: 도로 중심선에서 이 거리(m) 안의 격자 칸만 후보 (도로에 붙여 설치)")
+    ap.add_argument("--ga-cand", default="edgej", choices=["edgej", "v3"],
+                    help="noobs·unaware의 GA 후보: edgej(기본) = 도로변 edge_radius m + 교차로 (주 설정과 같음), v3 = 기존 도로 ±30m")
+    ap.add_argument("--edge-radius", type=float, default=3.6, help="v3e: 도로 중심선에서 이 거리(m) 안의 격자 칸만 후보 (도로에 붙여 설치)")
     ap.add_argument("--road-demand-step", type=float, default=10.0, help="road: 도로 정보만 그리디의 수요점 간격(m)")
     ap.add_argument("--unaware-models", default="disk200,disk300,disk400,disk500,exp2.2,exp2.5,exp2.7,exp3",
                     help="unaware: 차폐 미고려 비교 모델 (diskR = 원형 범위 R m, expA = 경로 손실 지수 A)")

@@ -11,9 +11,9 @@ P = P[P.Method.str.contains(r"\((원형 R|경로손실 지수)")]
 m = P.groupby("Method").Pred_Cover.mean().sort_values(ascending=False)
 print(m.round(2).to_string())
 pick = []
-for algo in ("GA-연속그룹 v3", "Greedy-교차로"):
+for algo in ("GA-연속그룹 v3 (", "GA-연속그룹 (도로변+교차로, ", "Greedy-교차로 ("):
     for kind in ("원형 R", "경로손실 지수"):
-        c = m[[i for i in m.index if i.startswith(algo + " (" + kind)]]
+        c = m[[i for i in m.index if i.startswith(algo + kind)]]
         if len(c):
             pick.append(c.index[0])
 print("\n선택:", pick)
